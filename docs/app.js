@@ -21,8 +21,16 @@ function plot(el,label,values,top,height,color,stats,scale) {
   }
   if (stats) {
     const {lo,hi,mean}=stats;
-    svg+=`<polygon points="${x(grid[lo])},${base} ${points.slice(lo,hi+1).join(' ')} ${x(grid[hi])},${base}" fill="#bce6da"/>
-      <path d="M${x(mean)} 8V${base}" stroke="#b94e21" stroke-width="2" stroke-dasharray="5 4"/>`;
+    if (lo>=0) {
+      svg+=`<polygon points="${x(grid[lo])},${base} ${points.slice(lo,hi+1).join(' ')} ${x(grid[hi])},${base}" fill="#bce6da"/>`;
+      if (stats.custom) {
+        for (const i of new Set([lo,hi])) {
+          if (i===0 || i===grid.length-1) continue;
+          svg+=`<path d="M${x(grid[i])} 12V${base}" stroke="currentColor" stroke-width="1.5"/>`;
+        }
+      }
+    }
+    svg+=`<path d="M${x(mean)} 8V${base}" stroke="#b94e21" stroke-width="2" stroke-dasharray="5 4"/>`;
   }
   svg+=`<polyline points="${points.join(' ')}" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"/>`;
   return `<div class="plot ${color}"><b>${label}</b>
@@ -35,22 +43,69 @@ function curves(el,item) {
     + plot(el,'Item information · IIC',grid.map(t=>iic(t,item)),.24,112,'rust')
     + axis + `<p class="caption">At θ = ${fmt(item.b)}, the probability of agreement is 50% and information peaks at ${iic(item.b,item).toFixed(3)}.</p>`;
 }
+function queryRange() {
+  const mode=$('#mode').value, between=mode==='between', sd=$('#units').value==='sd';
+  $('#second').hidden=!between;
+  $('#lower').setAttribute('aria-label',between?'Lower bound':'Threshold');
+  $('#scaleNote').textContent=sd ? 'Posterior SD = '+fmt(test.stats.sd) : 'Fixed scale, −4 to 4';
+  const a=$('#lower').valueAsNumber, b=$('#upper').valueAsNumber;
+  const result=$('#result');
+  // Avoid moving a cutoff across zero through floating point noise in the prior mean.
+  const convert=v=>sd ? Number((test.stats.mean + v*test.stats.sd).toFixed(12)) : v;
+  const lower=convert(a), upper=convert(b);
+  if (!Number.isFinite(lower) || (between && !Number.isFinite(upper))) {
+    result.textContent=between?'Enter both bounds.':'Enter a threshold.';
+    return null;
+  }
+  if (between && a>b) {
+    result.textContent='The lower bound must come first.';
+    return null;
+  }
+  const range=probability(test.weights,mode,lower,upper);
+  const percent=range.mass*100;
+  const display=range.lo<0?'0%':range.lo===0 && range.hi===grid.length-1?'100%':
+    percent<.05?'<0.1%':percent>=99.95?'>99.9%':percent.toFixed(1)+'%';
+  const bound=v=>sd?String(+v.toFixed(3)):String(v);
+  const condition=between?`${bound(lower)} ≤ θ ≤ ${bound(upper)}`:
+    `θ ${mode==='above'?'>':'<'} ${bound(lower)}`;
+  result.replaceChildren(document.createElement('b'),document.createTextNode('P('+condition+')'));
+  result.firstChild.textContent=display;
+  return range;
+}
 function distribution(el,preview) {
   const s=test.stats;
   const density=test.weights.map(w=>w/.01);
   const top=Math.ceil(Math.max(...density)*10)/10;
-  el.innerHTML=`<h2>${preview?'Prior distribution':'Current estimate'}</h2>
+  const custom=!preview && !$('#query').hidden;
+  const range=custom?queryRange():s;
+  const shading=custom?{...s,lo:range?.lo??-1,hi:range?.hi??-1,custom}:s;
+  const metrics=`
     <div class="metrics"><div><small>Mean θ</small><b>${fmt(s.mean)}</b></div>
-    <div><small>95% credible interval</small><b>${interval(s)}</b></div></div>`
-    + plot(el,preview?'Prior density':'Posterior density',density,top,preview?200:192,'teal',s)
-    + axis + `<p class="caption">The <strong class="rust">dashed line</strong> marks the mean. The shaded area covers the middle 95% of the ${preview?'prior':'posterior'} distribution.</p>`;
+    <div><small>95% credible interval</small><b>${interval(s)}</b></div></div>`;
+  if (!preview) $('#estimates').innerHTML=metrics;
+  const caption=custom ? (!range?'':range.lo<0?'No grid points match this condition.':
+    'Shading shows your selection.'+($('#units').value==='sd'?' The displayed θ cutoffs are rounded.':'')) :
+    `The shaded area covers the middle 95% of the ${preview?'prior':'posterior'} distribution.`;
+  el.innerHTML=(preview?'<h2>Prior distribution</h2>'+metrics:'')
+    + plot(el,preview?'Prior density':'Posterior density',density,top,preview?200:192,'teal',shading)
+    + axis + `<p class="caption">The <strong class="rust">dashed line</strong> marks the mean. ${caption}</p>`;
 }
+function expandQuery(open) {
+  $('#query').hidden=!open;
+  $('#explore').setAttribute('aria-expanded',open);
+  $('#explore').textContent=open?'Show 95% interval':'Find probability';
+}
+$('#explore').onclick=()=>{
+  expandQuery($('#query').hidden);
+  distribution($('#density'),false);
+};
+$('#query').oninput=()=>distribution($('#density'),false);
 function draw() {
   if (!$('#bank').hidden) curves($('#bankChart'),items[$('#select').selectedIndex]);
   if ($('#test').hidden) return;
   if (running) {
     curves($('#curves'),test.item);
-    distribution($('#posterior'),false);
+    distribution($('#density'),false);
   } else distribution($('#preview'),true);
 }
 function refresh() {
@@ -68,6 +123,11 @@ function refresh() {
 }
 function setup() {
   running=false;
+  expandQuery(false);
+  $('#mode').value='above';
+  $('#units').value='theta';
+  $('#lower').value='1';
+  $('#upper').value='2';
   test=new Test($('#normal').checked);
   $('#setup').hidden=false;
   $('#active').hidden=true;
@@ -109,6 +169,21 @@ function selectItem() {
   $('#itemText').textContent=item.text;
   document.querySelectorAll('#pool tbody tr').forEach(row=>row.setAttribute('aria-selected',row.dataset.id===item.item_id));
   draw();
+  revealItem();
+}
+function revealItem() {
+  if ($('#bank').hidden) return;
+  const box=$('.scroll');
+  // Keep the bottom row in view on shorter desktop screens without scrolling the page.
+  const available=window.innerHeight-box.getBoundingClientRect().top-window.scrollY-24;
+  box.style.maxHeight=matchMedia('(min-width:851px)').matches ?
+    Math.min(490,Math.max(220,available))+'px' : '';
+  const row=$('#pool tr[aria-selected=true]').getBoundingClientRect();
+  const top=$('#pool th').getBoundingClientRect().bottom;
+  const bottom=box.getBoundingClientRect().bottom;
+  if (row.top<top || row.bottom>bottom) {
+    box.scrollTop+=(row.top+row.bottom-top-bottom)/2;
+  }
 }
 $('#select').innerHTML=items.map(i=>'<option>'+i.item_id+'</option>').join('');
 $('#select').onchange=selectItem;
@@ -127,7 +202,6 @@ document.querySelectorAll('th button').forEach((button,index)=>{
     document.querySelectorAll('#pool th').forEach(th=>th.removeAttribute('aria-sort'));
     button.parentElement.setAttribute('aria-sort',direction===1?'ascending':'descending');
     populate();
-    $('.scroll').scrollTop=0;
   };
 });
 document.querySelectorAll('[data-panel]').forEach(button=>{
@@ -137,8 +211,9 @@ document.querySelectorAll('[data-panel]').forEach(button=>{
       $('#'+tab.dataset.panel).hidden=tab!==button;
     });
     draw();
+    revealItem();
   };
 });
-window.addEventListener('resize',draw);
+window.addEventListener('resize',()=>{ draw(); revealItem(); });
 setup();
 populate();

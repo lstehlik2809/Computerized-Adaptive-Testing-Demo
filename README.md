@@ -7,6 +7,8 @@ Demo Streamlit app for Computerized Adaptive Testing (CAT) using Item Response T
 
 Choose a uniform or standard normal prior and answer the 24 illustrative questions. The test selects the unused item with the highest Fisher information at the current posterior mean. It updates weights on 801 points from −4 to 4, with a 95% equal-tailed credible interval. The density plot divides each grid weight by the step size of 0.01. The item bank uses the original 3PL parameters, with guessing fixed at zero.
 
+Use **Find probability** to shade a tail or an interval and sum the corresponding posterior weights. Choose fixed trait levels or distances in posterior standard deviations from the current mean. The selection updates after each answer. In the item bank, selecting an item brings its row into view even after sorting.
+
 [Read the accompanying post](https://blog-about-people-analytics.netlify.app/posts/2025-06-02-cat-and-irt-demo/).
 
 ## Original Streamlit version

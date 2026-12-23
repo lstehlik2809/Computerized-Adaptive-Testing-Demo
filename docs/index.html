@@ -48,7 +48,36 @@
         <div class="actions"><button id="agree" class="primary">Agree</button><button id="disagree">Disagree</button></div>
       </div>
     </section>
-    <div class="pair"><section id="curves"></section><section id="posterior"></section></div>
+    <div class="pair">
+      <section id="curves"></section>
+      <section id="posterior">
+        <div class="row">
+          <h2>Current estimate</h2>
+          <button id="explore" aria-expanded="false" aria-controls="query">Find probability</button>
+        </div>
+        <div id="estimates"></div>
+        <div id="query" hidden>
+          <div class="row">
+            <select id="mode" aria-label="Probability condition">
+              <option value="above">Above</option>
+              <option value="below">Below</option>
+              <option value="between">Between</option>
+            </select>
+            <input id="lower" type="number" step="any" value="1" aria-label="Threshold">
+            <span id="second" hidden>and <input id="upper" type="number" step="any" value="2" aria-label="Upper bound"></span>
+          </div>
+          <div class="row">
+            <select id="units" aria-label="Units">
+              <option value="theta">Trait level (θ)</option>
+              <option value="sd">SDs from the mean</option>
+            </select>
+            <small id="scaleNote"></small>
+          </div>
+          <output id="result" aria-live="polite"></output>
+        </div>
+        <div id="density"></div>
+      </section>
+    </div>
     <details><summary>Response history</summary><div id="history"></div></details>
   </div>
 </div>
@@ -94,6 +123,9 @@
       <li>Use the posterior mean as the new estimate. The shaded interval runs from the 2.5th to the 97.5th percentile. Another possible estimate is the <a href="https://en.wikipedia.org/wiki/Maximum_a_posteriori_estimation" target="_blank" rel="noopener">mode (MAP)</a>, the most probable grid value.</li>
       <li>Use this posterior as the next prior. Repeat steps 1–4 until all 24 items have been answered.</li>
     </ol>
+    <h3>How likely is a particular trait level?</h3>
+    <p>Open <b>Find probability</b> under Current estimate. On the trait scale, choose Above 1 to see the probability that θ exceeds 1. Choose Between 1 and 2 to include both endpoints. Above and Below exclude the cutoff. The demo adds the posterior weights at the grid points that meet your condition.</p>
+    <p>With the standard normal prior, θ = 1 is one standard deviation above zero on the original scale. For a different question, choose <b>SDs from the mean</b>. Here 1 means one current posterior standard deviation above the current mean, and −1 means one below. These cutoffs move as you answer more questions.</p>
     <h3>When does a test stop?</h3>
     <p>This demo exhausts the item bank so you can follow every update. In practice, a test can stop earlier. Common rules include</p>
     <ul>

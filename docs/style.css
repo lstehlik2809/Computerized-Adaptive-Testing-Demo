@@ -110,3 +110,19 @@ a:hover,button:hover{color:var(--sea)}
   .by{display:none}
 }
 .axis{text-align:center}
+#explore{color:var(--sea);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:4px;padding:4px 0}
+#query{background:#f0f7f4;padding:12px 14px;margin:14px 0;border-radius:10px}
+#query input,#query select{font:inherit;background:white;color:var(--ink);border:1px solid #819994;border-radius:6px;min-height:40px;padding:6px 8px;max-width:100%}
+#query input{width:82px;cursor:text}
+#query .row{gap:8px;margin-bottom:8px}
+#second,#result{display:flex;align-items:center;gap:8px}
+#result{color:var(--sea);font-size:15px;flex-wrap:wrap;overflow-wrap:anywhere}
+#result b{font:normal 28px/1.2 Georgia,serif}
+#query small{font-size:13px}
+#posterior{container-type:inline-size}
+@container(max-width:365px){
+  #query .row:first-child select{width:100%}
+  #query input{width:76px}
+  #explore{font-size:13px}
+}
+#bank .pair{align-items:start}
