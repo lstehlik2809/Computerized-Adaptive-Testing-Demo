@@ -1,0 +1,27 @@
+// Active item bank from cat_irt_demo_streamlit.py
+const items = [
+  {"item_id": "Q1", "a": 0.42, "b": 0.73, "c": 0.0, "text": "Do you actively seek out tasks or projects that require you to learn completely new skills?"},
+  {"item_id": "Q2", "a": 0.43, "b": -1.65, "c": 0.0, "text": "Do you believe that learning new things is generally a positive experience?"},
+  {"item_id": "Q3", "a": 0.8, "b": -1.08, "c": 0.0, "text": "Are you open to trying new methods even if the old ones work reasonably well?"},
+  {"item_id": "Q4", "a": 0.7, "b": -0.49, "c": 0.0, "text": "Do you generally enjoy the process of figuring out something new?"},
+  {"item_id": "Q5", "a": 0.43, "b": -1.74, "c": 0.0, "text": "Do you agree that it's important to keep up with new developments in your field of interest?"},
+  {"item_id": "Q6", "a": 0.72, "b": 1.2, "c": 0.0, "text": "Do you thrive in situations where you have to quickly master unfamiliar concepts with little guidance?"},
+  {"item_id": "Q7", "a": 0.63, "b": 1.06, "c": 0.0, "text": "Can you quickly adapt and apply your knowledge effectively when faced with unexpected challenges or novel problems?"},
+  {"item_id": "Q8", "a": 0.71, "b": -1.29, "c": 0.0, "text": "Do you often find yourself curious about how things work?"},
+  {"item_id": "Q9", "a": 0.59, "b": -0.59, "c": 0.0, "text": "When you learn something new, do you usually try to apply it soon after?"},
+  {"item_id": "Q10", "a": 0.8, "b": -0.01, "c": 0.0, "text": "Do you consciously reflect on your experiences to identify lessons learned?"},
+  {"item_id": "Q11", "a": 0.79, "b": 0.27, "c": 0.0, "text": "Are you comfortable experimenting with new approaches, even if there's a risk of initial failure?"},
+  {"item_id": "Q12", "a": 0.27, "b": 0.16, "c": 0.0, "text": "Do you actively look for opportunities to expand your knowledge and skills?"},
+  {"item_id": "Q13", "a": 0.55, "b": -1.76, "c": 0.0, "text": "Are you generally open to hearing new ideas or perspectives?"},
+  {"item_id": "Q14", "a": 0.86, "b": 0.2, "c": 0.0, "text": "When you make a mistake, do you focus on what you can learn from it?"},
+  {"item_id": "Q15", "a": 0.92, "b": 0.74, "c": 0.0, "text": "Are you confident in your ability to learn and master complex new subjects quickly?"},
+  {"item_id": "Q16", "a": 0.52, "b": -1.1, "c": 0.0, "text": "Do you pay attention when someone is explaining something new to you?"},
+  {"item_id": "Q17", "a": 0.61, "b": 2.08, "c": 0.0, "text": "Do you deliberately put yourself in highly complex and unfamiliar situations to accelerate your learning, even if it's very demanding?"},
+  {"item_id": "Q18", "a": 0.4, "b": 0.39, "c": 0.0, "text": "Do you actively seek out feedback on your performance to identify areas for development?"},
+  {"item_id": "Q19", "a": 0.48, "b": 0.1, "c": 0.0, "text": "When faced with a problem you don't know how to solve, are you resourceful in finding the necessary information or skills?"},
+  {"item_id": "Q20", "a": 0.62, "b": 1.6, "c": 0.0, "text": "Do you often challenge conventional wisdom or established methods based on new insights you've gained?"},
+  {"item_id": "Q21", "a": 0.93, "b": 0.4, "c": 0.0, "text": "Do you enjoy tackling problems that require you to acquire new knowledge or skills?"},
+  {"item_id": "Q22", "a": 0.63, "b": 2.01, "c": 0.0, "text": "Are you driven to explore and master entirely new domains of knowledge, even if they are completely outside your current expertise and comfort zone?"},
+  {"item_id": "Q23", "a": 0.5, "b": -0.81, "c": 0.0, "text": "After learning something new, do you often think about how it connects to what you already know?"},
+  {"item_id": "Q24", "a": 0.65, "b": -0.99, "c": 0.0, "text": "Are you willing to ask questions when you don't understand something new?"}
+];

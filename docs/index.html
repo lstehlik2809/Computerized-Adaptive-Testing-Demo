@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Computerized adaptive testing · CAT &amp; IRT demo · Luděk Stehlík</title>
+  <meta name="description" content="Explore computerized adaptive testing and item response theory. See how each answer changes the estimate of learning agility and the next question.">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="items.js"></script>
+  <script defer src="model.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true" fill="#08786c">
+      <circle cx="4" cy="21" r="3"/><circle cx="12" cy="12" r="4"/><circle cx="11" cy="27" r="2"/><circle cx="20" cy="21" r="5"/><circle cx="23" cy="5" r="3"/><circle cx="31" cy="14" r="3" fill="#c65327"/>
+    </svg>
+    <span>People Analytics</span><span class="by">Luděk Stehlík</span>
+  </div>
+  <nav><a href="https://github.com/lstehlik2809/Computerized-Adaptive-Testing-Demo" target="_blank" rel="noopener">Source code ↗</a><a href="https://blog-about-people-analytics.netlify.app/posts/2025-06-02-cat-and-irt-demo/" target="_blank" rel="noopener">Read the post ↗</a></nav>
+</header>
+<main>
+<h1>Computerized adaptive testing</h1>
+<p class="lead">See how each answer changes the estimate of <strong>learning agility</strong> and determines which question comes next.</p>
+<div class="tabs">
+  <button data-panel="test" aria-pressed="true">Adaptive test</button>
+  <button data-panel="bank" aria-pressed="false">Item bank</button>
+  <button data-panel="guide" aria-pressed="false">How CAT works</button>
+</div>
+<div id="test">
+  <div id="setup" class="pair">
+    <section>
+      <h2>Choose a starting distribution</h2>
+      <p>Before you answer, what should the model assume about your trait level (θ)? This is your <strong>prior</strong>.</p>
+      <label><input type="radio" name="prior" checked><span><b>Flat (uniform)</b>Every value from −4 to 4 is equally likely.</span></label>
+      <label><input type="radio" name="prior" id="normal"><span><b>Normal (μ = 0, σ = 1)</b>Values near zero are more likely than extremes.</span></label>
+      <button class="primary" id="start">Start test →</button>
+    </section>
+    <section id="preview"></section>
+  </div>
+  <div id="active" hidden>
+    <section class="question">
+      <div class="row"><b id="progress"></b><span id="priorName"></span><button id="reset">Reset test</button></div>
+      <progress max="24" value="0" aria-label="Answers recorded"></progress>
+      <div class="prompt">
+        <h2 id="question" aria-live="polite" tabindex="-1"></h2>
+        <div class="actions"><button id="agree" class="primary">Agree</button><button id="disagree">Disagree</button></div>
+      </div>
+    </section>
+    <div class="pair"><section id="curves"></section><section id="posterior"></section></div>
+    <details><summary>Response history</summary><div id="history"></div></details>
+  </div>
+</div>
+<div id="bank" hidden>
+  <p><a href="https://psycnet.apa.org/buy/2022-19273-004" target="_blank" rel="noopener">Learning agility</a> is the ability and willingness to learn quickly from experience and apply that knowledge in unfamiliar situations. These 24 items are illustrative and have not been validated.</p>
+  <div class="pair">
+    <section>
+      <div class="row"><h2>Explore an item</h2><select aria-label="Select item" id="select"></select></div>
+      <p id="itemText"></p><div id="bankChart"></div>
+    </section>
+    <section><h2>Item parameters</h2>
+      <p>Select a row to inspect its curves. Click a heading to sort.</p>
+      <div class="scroll"><table id="pool"><thead><tr>
+        <th><button>Item</button></th><th><button>a</button></th><th><button>b</button></th><th><button>c</button></th><th><button>Question</button></th>
+      </tr></thead><tbody></tbody></table></div>
+    </section>
+  </div>
+  <article>
+    <h2>How to read the curves</h2>
+    <p>In <a href="https://en.wikipedia.org/wiki/Item_response_theory" target="_blank" rel="noopener">item response theory (IRT)</a>, the <b>item characteristic curve (ICC)</b> gives the probability of a particular response at each trait level. Here that response is “Agree.” In an ability test it could be the correct answer.</p>
+    <p>The three-parameter logistic model (3PL) uses discrimination <b>a</b>, difficulty <b>b</b> and guessing <b>c</b>. All items here have c = 0, so the model reduces to the two-parameter model (2PL). At θ = b, the probability of agreement is 50%.</p>
+    <p>The <b>item information curve (IIC)</b> shows where the item measures most precisely. Here it peaks at b. Higher discrimination makes the ICC steeper and the information peak taller and narrower. Compare Q12 and Q14, which have similar difficulty but very different discrimination.</p>
+  </article>
+</div>
+<div id="guide" hidden>
+  <article>
+    <h2>Why does the next question change?</h2>
+    <p><a href="https://en.wikipedia.org/wiki/Computerized_adaptive_testing" target="_blank" rel="noopener">Computerized adaptive testing (CAT)</a> aims to measure an ability or trait precisely with as few questions as possible. An item that almost everyone at your estimated level answers the same way usually tells us little. The test looks for the unused item with the most information at the current estimate.</p>
+    <h3>How the model works</h3>
+    <p><a href="https://en.wikipedia.org/wiki/Item_response_theory" target="_blank" rel="noopener">Item response theory</a> relates the unobserved trait θ to each binary response. The three-parameter logistic model gives the probability of agreement as</p>
+    <p class="formula">P(agree | θ) = c + (1 − c) / (1 + exp(−a(θ − b)))</p>
+    <ul>
+      <li><b>Discrimination (a)</b> controls how sharply the item distinguishes nearby trait levels.</li>
+      <li><b>Difficulty (b)</b> locates the midpoint of the curve. Here it’s the level at which agreement is as likely as disagreement.</li>
+      <li><b>Guessing (c)</b> sets a lower bound on the probability, e.g. for guessing a correct answer. It’s zero for every item here.</li>
+    </ul>
+    <h3>What happens after each answer?</h3>
+    <ol start="0">
+      <li>Start with a uniform or standard normal prior over 801 values of θ, from −4 to 4 in steps of 0.01. Both priors have mean zero.</li>
+      <li>Pick the unused item with the highest Fisher information at the current mean.</li>
+      <li>Record your answer, Agree or Disagree.</li>
+      <li>Apply <a href="https://en.wikipedia.org/wiki/Bayes%27_theorem" target="_blank" rel="noopener">Bayes’ rule</a>. Multiply the weight at each θ by P(agree | θ) for agreement or 1 − P(agree | θ) for disagreement. Divide by the sum of the new weights to get the posterior.</li>
+      <li>Use the posterior mean as the new estimate. The shaded interval runs from the 2.5th to the 97.5th percentile. Another possible estimate is the <a href="https://en.wikipedia.org/wiki/Maximum_a_posteriori_estimation" target="_blank" rel="noopener">mode (MAP)</a>, the most probable grid value.</li>
+      <li>Use this posterior as the next prior. Repeat steps 1–4 until all 24 items have been answered.</li>
+    </ol>
+    <h3>When does a test stop?</h3>
+    <p>This demo exhausts the item bank so you can follow every update. In practice, a test can stop earlier. Common rules include</p>
+    <ul>
+      <li><b>Fixed length</b> after, say, 20 items.</li>
+      <li><b>Precision</b> once the credible interval is narrow enough or the posterior standard error falls below 0.30.</li>
+      <li><b>Information gain</b> when no remaining item adds at least 0.05 units of Fisher information.</li>
+      <li><b>Time limit</b> after, for example, 15 minutes.</li>
+      <li><b>Combined criteria</b> such as 20 items or a standard error below 0.30, whichever comes first.</li>
+    </ul>
+  </article>
+</div>
+</main>
+<footer>For illustration only. These questions are not a validated measure of learning agility. <a href="https://github.com/lstehlik2809/Computerized-Adaptive-Testing-Demo" target="_blank" rel="noopener">GitHub ↗</a></footer>
+</body>
+</html>
