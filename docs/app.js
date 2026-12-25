@@ -13,7 +13,7 @@ function plot(el,label,values,top,height,color,stats,scale) {
   let svg='';
   for (const tick of [0,top/2,top]) {
     const value = scale==='percent' ? Math.round(tick*100)+'%' : +tick.toFixed(4);
-    svg += `<path d="M${left} ${y(tick)}H${right}" stroke="#dbe4e3"/>
+    svg += `<path d="M${left} ${y(tick)}H${right}" stroke="#dfe6ea"/>
       <text x="${left-7}" y="${y(tick)+4}" text-anchor="end">${value}</text>`;
   }
   for (let t=-4;t<=4;t+=width<400?2:1) {
@@ -22,7 +22,7 @@ function plot(el,label,values,top,height,color,stats,scale) {
   if (stats) {
     const {lo,hi,mean}=stats;
     if (lo>=0) {
-      svg+=`<polygon points="${x(grid[lo])},${base} ${points.slice(lo,hi+1).join(' ')} ${x(grid[hi])},${base}" fill="#bce6da"/>`;
+      svg+=`<polygon points="${x(grid[lo])},${base} ${points.slice(lo,hi+1).join(' ')} ${x(grid[hi])},${base}" fill="#c8e1eb"/>`;
       if (stats.custom) {
         for (const i of new Set([lo,hi])) {
           if (i===0 || i===grid.length-1) continue;
@@ -30,7 +30,7 @@ function plot(el,label,values,top,height,color,stats,scale) {
         }
       }
     }
-    svg+=`<path d="M${x(mean)} 8V${base}" stroke="#b94e21" stroke-width="2" stroke-dasharray="5 4"/>`;
+    svg+=`<path d="M${x(mean)} 8V${base}" stroke="#ad491c" stroke-width="2" stroke-dasharray="5 4"/>`;
   }
   svg+=`<polyline points="${points.join(' ')}" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"/>`;
   return `<div class="plot ${color}"><b>${label}</b>
